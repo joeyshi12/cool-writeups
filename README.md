@@ -1,0 +1,44 @@
+# semantic-search-from-scratch
+
+This is a bare bones implementation of semantic search from scratch.
+
+## Demo queries
+
+```
+$ python3 query.py
+Search query: Graph theory proof
+math443 Thm 10.13.md
+math443 HW2 P7.md
+math443 Thm 6.9.md
+math443 Thm 10.8 Brooks.md
+math443 Thm 10.12 Vizing.md
+
+Search query: SQL syntax
+SQL Set Operations.md
+SQL Joins.md
+SQL Triggers.md
+SQL Views.md
+SQL Nested Queries.md
+
+Search query: DNS query logic
+DNS Recursive Search.md
+Resource Records.md
+DNS Query Decode.md
+DNS Iterative Search.md
+Domain Name System.md
+```
+
+## Breakdown
+
+To perform semantic search, each search document has to have an embedding associated to it,
+which is vector that encodes meaning to the contents of the document.
+
+> I'm not an expert on this part, so look up [vector embedding](https://search.brave.com/search?q=vector+embedding)
+> if you want to read more about it.
+
+I am using my UBC notes to act as search documents for this demonstration.
+To generate the embeddings, I run the `nomic-embed-text` model through `ollama`
+and then call the [generate-embeddings API](https://ollama.readthedocs.io/en/api/#generate-embeddings).
+In `embed.py`, I persist each note and embedding pair in `embeddings.json`.
+Finally, in `query.py`, I take user queries, generate their embeddings and find search documents
+with the top 5 highest cosine similarity scores to the query.
