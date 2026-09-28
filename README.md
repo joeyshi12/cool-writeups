@@ -42,3 +42,15 @@ and then call the [generate-embeddings API](https://ollama.readthedocs.io/en/api
 In `embed.py`, I persist each note and embedding pair in `embeddings.json`.
 Finally, in `query.py`, I take user queries, generate their embeddings and find search documents
 with the top 5 highest cosine similarity scores to the query.
+
+## Ollama setup
+
+1. Download and install [Ollama](https://ollama.com/).
+2. Use the CLI to pull the embedding model
+    ```sh
+    ollama pull nomic-embed-text
+    ```
+3. Start the Ollama server locally
+    ```sh
+    ollama serve
+    ```
