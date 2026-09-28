@@ -1,0 +1,3 @@
+[submodule "ubc-vault"]
+    path = data/ubc-vault
+    url = https://git.joeyshi.xyz/joey/ubc-vault
