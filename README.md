@@ -31,7 +31,7 @@ Domain Name System.md
 ## Breakdown
 
 To perform semantic search, each search document has to have an embedding associated to it,
-which is vector that encodes meaning to the contents of the document.
+which is a vector that encodes meaning to the contents of the document.
 
 > I'm not an expert on this part, so look up [vector embedding](https://search.brave.com/search?q=vector+embedding)
 > if you want to read more about it.
@@ -39,7 +39,7 @@ which is vector that encodes meaning to the contents of the document.
 Once we have embeddings for all the documents, we can [measure similarity](https://en.wikipedia.org/wiki/Similarity_measure)
 from a user query embedding to each document and take the top 5 to represent the closest matches.
 
-I am using my UBC notes to act as search documents for this demonstration.
+I am using my university notes to act as search documents for this demonstration.
 To generate the embeddings, I run the `nomic-embed-text` model through `ollama`
 and then call the [generate-embeddings API](https://ollama.readthedocs.io/en/api/#generate-embeddings).
 In `embed.py`, I persist each note and embedding pair in `embeddings.json`.
