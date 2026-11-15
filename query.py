@@ -6,7 +6,7 @@ import ollama_client as client
 
 
 def main():
-    with open("data/embeddings.json", "r") as f:
+    with open("knowledge_base/embeddings.json", "r") as f:
         data = json.load(f)
 
     k = 5

@@ -4,7 +4,7 @@ from dataclasses import dataclass
 
 import ollama_client as client
 
-DATA_PATH = "data"
+DATA_PATH = "knowledge_base"
 DOCUMENT_PATH = f"{DATA_PATH}/ubc-vault/notes"
 
 
