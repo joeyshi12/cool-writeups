@@ -1,6 +1,7 @@
 # semantic-search-from-scratch
 
 This is a bare bones implementation of semantic search from scratch.
+The full writeup is in [embeddings.ipynb](notebooks/embeddings.ipynb).
 
 ## Demo queries
 
@@ -37,13 +38,13 @@ which is a vector that encodes meaning to the contents of the document.
 > if you want to read more about it.
 
 Once we have embeddings for all the documents, we can [measure similarity](https://en.wikipedia.org/wiki/Similarity_measure)
-from a user query embedding to each document and take the top 5 to represent the closest matches.
+from a user query embedding to each document and take the top 10 to represent the closest matches.
 
 I am using my university notes to act as search documents for this demonstration.
 To generate the embeddings, I run the `nomic-embed-text` model through `ollama`
 and then call the [generate-embeddings API](https://ollama.readthedocs.io/en/api/#generate-embeddings).
-In `embed.py`, I persist each note and embedding pair in `embeddings.json`.
-Finally, in `query.py`, I take user queries, generate their embeddings and find search documents
+In [embeddings.ipynb](notebooks/embeddings.ipynb), I persist each note and embedding pair in `embeddings.jsonl`.
+Finally, in [query.py](query.py), I take user queries, generate their embeddings and find search documents
 with the top 5 highest cosine similarity scores to the query.
 
 ## Ollama setup
