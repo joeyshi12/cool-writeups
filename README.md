@@ -6,7 +6,7 @@ Personally written articles explaining technical concepts.
 
 | Topic | Description |
 |---|---|
-|[Semantic Search](semantic_search.ipynb)|How to build semantic search from scratch.|
+|[Semantic Search](notebooks/semantic_search.ipynb)|How to build semantic search from scratch.|
 
 ## Running notebooks locally
 
