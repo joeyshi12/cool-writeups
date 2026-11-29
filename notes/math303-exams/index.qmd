@@ -1,5 +1,6 @@
 ---
 title: "Exam Practice"
+comments: false
 ---
 
 These are personal solutions for past exams from courses I have taken.<br>

@@ -6,7 +6,7 @@ project:
     - writeups/*/index.ipynb
     - writeups/*/index.qmd
     - notes/**/index.qmd
-  # Linked from the notes sidebar but not rendered, so copy them explicitly.
+  # Linked from the notes sidebar.
   resources:
     - notes/*/review-sheet.pdf
 
@@ -27,8 +27,18 @@ website:
       - icon: git
         href: https://github.com/joeyshi12/cool-writeups
         aria-label: Source
-  # Notes sidebar. Each course's notes are filled in from its folder, in the order
-  # set by the `order:` field in each note. Only add entries here for a new course.
+  # Comments are stored as GitHub Discussions on the repo. Docs: https://quarto.org/docs/output-formats/html-basics.html#commenting
+  comments:
+    giscus:
+      repo: joeyshi12/cool-writeups
+      repo-id: R_kgDOWAmlhQ
+      category: Announcements
+      category-id: DIC_kwDOWAmlhc4DMRFY
+      mapping: pathname
+      reactions-enabled: true
+      theme:
+        light: light
+        dark: dark
   sidebar:
     - id: notes
       title: Notes
