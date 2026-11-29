@@ -1,5 +1,5 @@
 ---
-title: Neural Network Classifier from Scratch
+title: Neural network classifier from scratch
 description: The math behind a neural network that classifies hand-drawn MNIST digits, built with only NumPy.
 date: 2022-05-22
 categories: [machine learning]
