@@ -3,6 +3,6 @@ title: Notes
 comments: false
 ---
 
-Notes from courses I took at UBC. Pick a course from the sidebar.
+Notes from courses I took while attending university. Pick a course from the sidebar.
 
 If you spot any errors, submit a ticket in https://github.com/joeyshi12/cool-writeups/issues.
