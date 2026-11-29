@@ -25,7 +25,7 @@ website:
         href: notes/index.qmd
     right:
       - icon: git
-        href: https://git.joeyshi.xyz/joey/cool-writeups
+        href: https://github.com/joeyshi12/cool-writeups
         aria-label: Source
   # Notes sidebar. Each course's notes are filled in from its folder, in the order
   # set by the `order:` field in each note. Only add entries here for a new course.
