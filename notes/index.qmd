@@ -1,0 +1,7 @@
+---
+title: Notes
+---
+
+Notes from courses I took at UBC. Pick a course from the sidebar.
+
+If you spot any errors, send me an email at root@joeyshi.xyz.

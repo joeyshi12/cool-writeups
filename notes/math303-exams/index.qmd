@@ -1,0 +1,14 @@
+---
+title: "Exam Practice"
+---
+
+These are personal solutions for past exams from courses I have taken.<br>
+If you spot any errors, please submit an [issue](https://git.joeyshi.xyz/joey/cool-writeups/issues).
+
+## MATH 303
+
+These exams are taken from the UBC math faculty [website](https://secure.math.ubc.ca/Ugrad/pastExams/).
+
+- [2016WT2](2016wt2/index.qmd)
+- [2015WT2](2015wt2/index.qmd) (TODO)
+- [2022WT2](2022wt2/index.qmd)

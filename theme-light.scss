@@ -1,0 +1,63 @@
+/* Light theme modelled on JupyterLab's default light theme. Layered on flatly.
+   Colour values come from JupyterLab's theme-light-extension (--jp-* variables). */
+
+/*-- scss:defaults --*/
+$jp-layout-color2: #eeeeee;        // --jp-layout-color2 (panels, toolbars)
+$jp-border-color1: #bdbdbd;        // --jp-border-color1
+$jp-border-color2: #e0e0e0;        // --jp-border-color2
+$jp-cell-editor-bg: #f5f5f5;       // --jp-cell-editor-background
+$jp-brand-color1: #1976d2;         // --jp-brand-color1 (selection, active cell)
+
+$body-bg: #ffffff;                 // --jp-layout-color0
+$body-color: #212121;              // --jp-content-font-color1
+$body-secondary: #757575;          // --jp-content-font-color2
+$primary: $jp-brand-color1;
+$link-color: #0d47a1;              // --jp-content-link-color
+$border-color: $jp-border-color2;
+
+$navbar-bg: #ffffff;
+$navbar-fg: #212121;
+$navbar-hl: $jp-brand-color1;
+$footer-bg: $body-bg;
+
+$code-block-bg: $jp-cell-editor-bg;
+$code-block-border-left: false;
+$code-bg: $jp-layout-color2;
+$code-color: #212121;
+
+// --jp-ui-font-family / --jp-code-font-family-default
+$font-family-sans-serif: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+$font-family-monospace: Menlo, Consolas, "DejaVu Sans Mono", monospace;
+$headings-font-weight: 600;
+$border-radius: 2px;
+
+/*-- scss:rules --*/
+.navbar {
+    border-bottom: 1px solid $jp-border-color1;
+}
+
+.quarto-title-banner {
+    background: $jp-layout-color2;
+    color: $body-color;
+    border-bottom: 1px solid $jp-border-color2;
+}
+
+// Code cells look like JupyterLab's cell editor.
+div.sourceCode {
+    border: 1px solid $jp-border-color2;
+    border-radius: 2px;
+}
+
+// Syntax colours from JupyterLab's CodeMirror theme (--jp-mirror-editor-*).
+div.sourceCode code {
+    color: #212121;
+    span.kw, span.cf, span.im { color: #008000; font-weight: bold; }   // keyword
+    span.bu { color: #008000; }                                          // builtin
+    span.fu { color: #0000ff; }                                          // def
+    span.st, span.ch, span.vs, span.sc, span.ss { color: #ba2121; }      // string
+    span.co, span.do, span.cv { color: #408080; font-style: italic; }    // comment
+    span.dv, span.bn, span.fl, span.cn { color: #008800; }               // number
+    span.op { color: #7800c2; }                                          // operator
+    span.at { color: #0000cc; }                                          // attribute
+    span.va, span.ot { color: #212121; }                                 // variable
+}

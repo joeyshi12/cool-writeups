@@ -1,0 +1,7 @@
+# Running the notebooks. The site itself is built with the Quarto CLI
+# (https://quarto.org/docs/get-started/), which isn't a pip package.
+jupyterlab
+numpy
+matplotlib
+librosa
+requests

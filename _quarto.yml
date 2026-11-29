@@ -1,0 +1,70 @@
+# Quarto website for the writeups. Docs: https://quarto.org/docs/websites/website-blog.html
+project:
+  type: website
+  render:
+    - index.qmd
+    - writeups/*/index.ipynb
+    - writeups/*/index.qmd
+    - notes/**/index.qmd
+  # Linked from the notes sidebar but not rendered, so copy them explicitly.
+  resources:
+    - notes/*/review-sheet.pdf
+
+website:
+  title: CoolWriteUps
+  description: Personally written articles explaining technical concepts.
+  site-url: https://wiki.joeyshi.xyz
+  favicon: images/favicon.png
+  navbar:
+    logo: images/logo.webp
+    logo-alt: CoolWriteUps logo
+    left:
+      - text: Writeups
+        href: index.qmd
+      - text: Notes
+        href: notes/index.qmd
+    right:
+      - icon: git
+        href: https://git.joeyshi.xyz/joey/cool-writeups
+        aria-label: Source
+  # Notes sidebar. Each course's notes are filled in from its folder, in the order
+  # set by the `order:` field in each note. Only add entries here for a new course.
+  sidebar:
+    - id: notes
+      title: Notes
+      contents:
+        - notes/index.qmd
+        - section: MATH 303 - Stochastic Processes
+          contents:
+            - auto: "notes/math303/*/index.qmd"
+            - section: notes/math303-exams/index.qmd
+              contents:
+                - auto: "notes/math303-exams/*/index.qmd"
+            - text: Study Sheet
+              href: notes/math303/review-sheet.pdf
+        - section: MATH 316 - Elementary Diff Eq II
+          contents:
+            - auto: "notes/math316/*/index.qmd"
+            - text: Practice Material (Anthony Peirce)
+              href: https://personal.math.ubc.ca/~peirce/
+        - section: CPSC 406 - Computational Optimization
+          contents:
+            - auto: "notes/cpsc406/*/index.qmd"
+            - text: Study Sheet
+              href: notes/cpsc406/review-sheet.pdf
+
+format:
+  html:
+    # Modelled on JupyterLab's light and dark themes; see theme-light.scss and theme-dark.scss.
+    theme:
+      light: [flatly, theme-light.scss]
+      dark: [darkly, theme-dark.scss]
+    # Base highlighting; the theme files override the main token colours with JupyterLab's.
+    highlight-style: pygments
+    # Follow the reader's light/dark system setting (the navbar toggle still works).
+    respect-user-color-scheme: true
+    css: styles.css
+    # Make bare URLs clickable, as JupyterLab does.
+    from: markdown+autolink_bare_uris
+    toc: true
+    code-copy: true

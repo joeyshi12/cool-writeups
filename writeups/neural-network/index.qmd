@@ -1,0 +1,220 @@
+---
+title: Neural Network Classifier from Scratch
+description: The math behind a neural network that classifies hand-drawn MNIST digits, built with only NumPy.
+date: 2022-05-22
+categories: [machine learning]
+---
+
+This writeup goes over the mathematical details in a neural network used to predict hand-drawn digits.
+The full implementation, along with the training code and a demo for drawing your own digits, is in the
+[neural-network-from-scratch](https://github.com/joeyshi12/neural-network-from-scratch) repository.
+
+We will be using the following conventions throughout:
+
+* $X$ is the feature matrix, where each row $X_i$ is one example of a hand-drawn digit.
+* $y$ is a vector labels, such that $y_i$ is the target label for example $X_i$.
+* $\delta_{a, b} = 1$ if $a = b$ and $0$ otherwise.
+
+## Defining the Prediction Model
+
+We will focus on the inner workings of the [multilayer perceptron](https://en.wikipedia.org/wiki/Multilayer_perceptron) (MLP),
+which is a type of neural network.
+
+An MLP organizes a large number of its parameters (adjustable values used in computing predictions)
+across multiple hidden layers. At each layer, we perform an affine transformation followed by applying a non-linear function.
+The reason we have a non-linear function after an affine transform is because if we were to apply 2 affine transformations
+in a row across 2 layers, that would be equivalent to a single affine transformation.
+In other words, having 2 layers would've just been redundant.
+
+**Proof.** Consider the affine transformations $T_1(x) = A_1x + b_1$ and $T_2(x) = A_2x + b_2$.
+Then, $T_2(T_1(x)) = A_2(A_1x + b_1) + b_2 = (A_2A_1)x + (A_2b_1 + b_2)$ is another affine transform of $x$.
+
+This model where the input data passes through each layer sequentially is called a *feedforward neural network*.
+The ideal for this computational model is that picking the right parameters will allow
+each node in a following layer to represent latent features in the examples itself.
+An example would be if each node in a particular hidden layer represented the likelihood of certain
+edges in a hand-drawn digit appearing.
+
+> Note: 3b1b has a good video about the motivations behind this construction of a neural network if you want
+> to build a stronger intuition https://www.youtube.com/watch?v=aircAruvnKk.
+
+Let $h$ be an arbitrary non-linear function. We will refer to $h$ as the *activation function*.
+Given an input example of a hand-drawn digit, we convert it into a vector $x$ and compute the following in the network:
+
+$$
+\begin{align*}
+    a^{(0)} &= x & z^{(1)} &= W^{(1)}a^{(0)} + b^{(1)} \\
+    a^{(1)} &= h\left(z^{(1)}\right) & z^{(2)} &= W^{(2)}a^{(1)} + b^{(2)} \\
+    \vdots & & \vdots \\
+    a^{(L-1)} &= h\left(z^{(L-1)}\right) & z^{(L)} &= W^{(L)}a^{(L-1)} + b^{(L)}.
+\end{align*}
+$$
+
+> Note: we refer to $a^{(l)}, W^{(l)}, b^{(l)}$ as activations, weights and biases respectively. We want $z^{(L)}$ to be the same dimension as the number of possible label classes.
+> Since we are just classifying hand-drawn digits, we choose the shapes of $W^{(L)}$ and $b^{(L)}$ to have $10$ rows so that $z^{(L)}\in\mathbb{R}^{10}$.
+
+The last step in this process is to normalize $z^{(L)}$,
+such that it becomes a valid probability distribution $p(z^{(L)})$, where $\sum_i [p(z^{(L)})]_i = 1$ and $p(z^{(L)}) \geq 0$.
+This can be done by using the [Softmax function](https://en.wikipedia.org/wiki/Softmax_function),
+
+$$
+p_i = \text{softmax}(z^{(L)})_i = \frac{e^{z_i^{(L)}}}{\sum_j e^{z_j^{(L)}}}.
+$$
+
+The MLP chooses the digit with the highest probability as the final prediction. I.e., $\text{argmax}_i\,\, p_i$.
+
+![](neural_network.svg){fig-alt="Diagram of a neural network with an input layer, hidden layers and an output layer"}
+
+## Training the Model
+
+Initially, the model picks arbitrary weights and biases, so there's no guarentee that any of the predictions from the model will be accurate.
+Hence, we need to measure how badly the model is doing on any given input example and also define an algorithm to adjust the parameters to minimize the loss.
+
+Let ${y}$ be a [one-hot](https://en.wikipedia.org/wiki/One-hot) encoded target label. That is, $y[i] = 1$ if $i$ is the correct target label and $0$ otherwise.
+For any target label, we want to maximum the probability $p$ corresponding to the target label. This means the loss function for this network should behave oppositely.
+
+The following loss function satisfies this requirement:
+
+$$
+C = -\sum_{i} y_i\log(p_i).
+$$
+
+> Note: the logarithm in the expression helps us avoid underflow issues when computing $\log(p)$.
+
+$C$ is the cost for a single example, but for
+multiple examples from the training data, we would
+take the average loss across all examples.
+
+To minimize this loss function, we can use
+[gradient descent](https://en.wikipedia.org/wiki/Gradient_descent).
+
+### Gradient descent overview
+
+If we flattened all the parameters of the cost function
+into a vector $\theta$, then $-\nabla_\theta C$ will have a direction in
+the input space that would lead to the steepest descent in the loss.
+So, to iteratively minimize the cost function, we
+can use the following algorithm:
+
+```
+initialize theta
+for i = 1...max_iters:
+    compute gradient_theta
+    theta -= alpha * gradient_theta
+```
+
+## Gradient Calculation
+
+To visualize the relationships for all the values we calculate,
+we will use a computational graph.
+
+![](mlp_graph.svg){fig-alt="Computational graph of the MLP, from the weights and inputs through each layer to the cost C"}
+
+We define the following:
+
+$$
+\begin{align*}
+    \left[\frac{\partial C}{\partial W^{(l)}}\right]_{i,j} &= \frac{\partial C}{\partial w_{i,j}^{(l)}} &
+    \left[\frac{\partial C}{\partial b}\right]_i = \frac{\partial C}{\partial b_i}.
+\end{align*}
+$$
+
+In each layer $l$, we need to evaluate $\displaystyle \frac{\partial C}{\partial W^{(l)}}$ and
+$\displaystyle \frac{\partial C}{\partial b^{(l)}}$ to use them for gradient descent.
+We begin with evaluating the partial derivative of $C$ with respect to a single weight from
+the last layer $w = w_{i,j}^{(L)}$. By the chain rule,
+
+$$
+\begin{align*}
+    \frac{\partial C}{\partial w} = \sum_{m} \frac{\partial C}{\partial p_m}\frac{\partial p_m}{w}
+    = \sum_{m}\sum_{k} \frac{\partial C}{\partial p_m}\frac{\partial p_m}{\partial z_k}\frac{\partial z_k}{\partial w}.
+\end{align*}
+$$
+
+We can evaluate each partial derivative factor separately:
+
+$$
+\begin{align*}
+    \frac{\partial C}{\partial p_m} &= -\frac{\partial}{\partial p_m} \sum_{i} y_i\log(p_i) = -\frac{y_m}{p_m}, \\
+    \frac{\partial p_m}{\partial z_k} &= \frac{\partial}{\partial z_k} \text{softmax}(z)_m = p_m(\delta_{m,k} - p_k), \\
+    \frac{\partial z_k}{\partial w} &= \frac{\partial}{\partial w} (W_k^{L}\cdot a^{(L - 1)} + b_k) = \delta_{i,k} a_j^{(L - 1)}.
+\end{align*}
+$$
+
+Then, we get the following:
+
+$$
+\begin{align*}
+    \frac{\partial C}{\partial w} &= \sum_{m}\sum_{k} -\frac{y_m}{p_m}\cdot p_m(\delta_{m,k} - p_k)\cdot \delta_{i,k} a_j^{(L - 1)} \\
+    &= a_j^{(L - 1)}\sum_{m} y_{m}(p_i - \delta_{m,i}) \\
+    &= a_j^{(L - 1)}(p_i - y_i) \\
+    &= \left[(p - y)(a^{(L - 1)})^T\right]_{i,j} \\
+    \frac{\partial C}{\partial W^{(L)}} &= (p - y)(a^{(L - 1)})^T.
+\end{align*}
+$$
+
+Similarly, we can discover
+
+$$
+\begin{align*}
+    \frac{\partial C}{\partial b^{(L)}} &= p - y \\
+    \frac{\partial C}{\partial a^{(L - 1)}} &= (W^{(L)})^T(p - y)
+\end{align*}
+$$
+
+In the computational graph, we see for any given layer $l$, we can compute the derivative with respect to $w = w_{i,j}^{(l)}$ using the chain rule as follows:
+
+$$
+\begin{align*}
+        \frac{\partial C}{\partial w} &= \sum_{m} \frac{\partial C}{\partial a_{m}^{(l)}}\cdot \frac{\partial a_{m}^{(l)}}{\partial z_{m}^{(l)}}\cdot \frac{\partial z_{m}^{(l)}}{\partial w} \\
+        &= \sum_{m} \frac{\partial C}{\partial a_{m}^{(l)}}\cdot h'(z_{m}^{(l)})\cdot \delta_{m,i}a_{j}^{(l)} \\
+        &= \frac{\partial C}{\partial a_{i}^{(l)}}\cdot h'(z_{i}^{(l)})\cdot a_{j}^{(l)} \\
+        &= \left[\left(\frac{\partial C}{\partial a^{(l)}}\odot h'(z^{(l)})\right) (a^{(l)})^T\right]_{i,j} \\
+        \frac{\partial C}{\partial W^{(l)}} &= \left(\frac{\partial C}{\partial a^{(l)}}\odot h'(z^{(l)})\right) (a^{(l)})^T.
+\end{align*}
+$$
+
+Similarly, we can find
+
+$$
+\begin{align*}
+    \frac{\partial C}{\partial b^{(l)}} &= \frac{\partial C}{\partial a^{(l)}}\odot h'(z^{(l)}) \\
+    \frac{\partial C}{\partial a^{(l - 1)}} &= \left(W^{(l)}\right)^T\left(\frac{\partial C}{\partial a^{(l)}}\odot h'(z^{(l)})\right).
+\end{align*}
+$$
+
+Given a list of examples $X$, where each row $X_{i}$ is one example,
+the cost function becomes
+
+$$
+\begin{align*}
+    C &= -\frac{1}{N}\sum_{i} \sum_{j} y_{i,j}\log(p_{i,j}) \\
+    &= \frac{1}{N}\sum_{i} \sum_{j} y_{i,j}\left(\log\left(\sum_{k} e^{z_{i,k}^{(L)}}\right) - z_{i,j}^{(L)}\right) \\
+    &= \frac{1}{N}\sum_{i} \log\left(\sum_{k} e^{z_{i,k}^{(L)}}\right) - y_{i}\cdot z_{i}^{(L)},
+\end{align*}
+$$
+
+where $N$ is the number of rows in $X$.
+
+The derivatives we previously calculated then becomes
+
+$$
+\begin{align*}
+    \frac{\partial C}{\partial W^{(l)}} &= \left(\frac{\partial C}{\partial A^{(l)}}\odot h'(Z^{(l)})\right)^T A^{(l)} &
+    \frac{\partial C}{\partial b^{(l)}} &= \sum_{i} \left[\left(\frac{\partial C}{\partial A^{(l)}}\odot h'(Z^{(l)})\right)^{T}\right]_i \\
+    \frac{\partial C}{\partial A^{(l - 1)}} &= \left(\frac{\partial C}{\partial A^{(l)}}\odot h'(Z^{(l)})\right)W^{(l)} & \frac{\partial C}{\partial A^{(L)}} &= \frac{1}{N}(P - Y),
+\end{align*}
+$$
+
+where the rows of $P$ and $Y$ are the probability distributions and one-hot encoded labels
+for the corresponding row in $X$.
+
+This efficient use of the chain rule to compute the gradient $\nabla_\theta C$
+layer by layer is called [*backpropagation*](https://en.wikipedia.org/wiki/Backpropagation).
+
+## Stochastic Gradient Descent
+
+An optimization we can make to the above gradient descent algorithm is for each
+iteration in the algorithm, shuffle and partition $X$ into $B$ batches
+and compute $\lceil \frac{N}{B} \rceil$ training steps.
+This method is called [stochastic gradient descent](https://en.wikipedia.org/wiki/Stochastic_gradient_descent).

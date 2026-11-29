@@ -1,0 +1,9 @@
+<ul class="list post-list">
+<% for (const item of items) { %>
+<li <%= metadataAttrs(item) %>>
+<% if (item.date) { %><div class="post-date"><%= item.date %></div><% } %>
+<div class="post-title"><a href="<%- item.path %>"><%= item.title %></a></div>
+<% if (item.description) { %><div class="post-description"><%= item.description %></div><% } %>
+</li>
+<% } %>
+</ul>
