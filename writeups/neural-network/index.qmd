@@ -30,10 +30,10 @@ In other words, having 2 layers would've just been redundant.
 Then, $T_2(T_1(x)) = A_2(A_1x + b_1) + b_2 = (A_2A_1)x + (A_2b_1 + b_2)$ is another affine transform of $x$.
 
 This model where the input data passes through each layer sequentially is called a *feedforward neural network*.
-The ideal for this computational model is that picking the right parameters will allow
-each node in a following layer to represent latent features in the examples itself.
-An example would be if each node in a particular hidden layer represented the likelihood of certain
-edges in a hand-drawn digit appearing.
+The idea behind this computational model is if we pick the right parameters,
+the nodes in the middle layers will be able to learn about latent features in the data itself.
+For example, each node in our network might be able to represent the probability of certain
+strokes or edges existing for a given hand-drawn digit input.
 
 > Note: 3b1b has a good video about the motivations behind this construction of a neural network if you want
 > to build a stronger intuition https://www.youtube.com/watch?v=aircAruvnKk.
@@ -105,8 +105,9 @@ for i = 1...max_iters:
 
 ## Gradient Calculation
 
-To visualize the relationships for all the values we calculate,
-we will use a computational graph.
+In this section, we will evaluate the gradient of the cost function
+with respect to all the network parameters.
+The computational graph for our network is the following:
 
 ![](mlp_graph.svg){fig-alt="Computational graph of the MLP, from the weights and inputs through each layer to the cost C"}
 
