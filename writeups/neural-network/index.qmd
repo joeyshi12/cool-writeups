@@ -53,6 +53,9 @@ $$
 > Note: we refer to $a^{(l)}, W^{(l)}, b^{(l)}$ as activations, weights and biases respectively. We want $z^{(L)}$ to be the same dimension as the number of possible label classes.
 > Since we are just classifying hand-drawn digits, we choose the shapes of $W^{(L)}$ and $b^{(L)}$ to have $10$ rows so that $z^{(L)}\in\mathbb{R}^{10}$.
 
+> Note: in the implementation of the MLP classifier, I allow $h$ to be
+> the reLu function or sigmoid function.
+
 The last step in this process is to normalize $z^{(L)}$,
 such that it becomes a valid probability distribution $p(z^{(L)})$, where $\sum_i [p(z^{(L)})]_i = 1$ and $p(z^{(L)}) \geq 0$.
 This can be done by using the [Softmax function](https://en.wikipedia.org/wiki/Softmax_function),
@@ -107,7 +110,11 @@ for i = 1...max_iters:
 
 In this section, we will evaluate the gradient of the cost function
 with respect to all the network parameters.
-The computational graph for our network is the following:
+
+### Gradient with One Training Example
+
+Given one training example $x$,
+the computational graph for our network is the following:
 
 ![](mlp_graph.svg){fig-alt="Computational graph of the MLP, from the weights and inputs through each layer to the cost C"}
 
@@ -122,23 +129,37 @@ $$
 
 In each layer $l$, we need to evaluate $\displaystyle \frac{\partial C}{\partial W^{(l)}}$ and
 $\displaystyle \frac{\partial C}{\partial b^{(l)}}$ to use them for gradient descent.
-We begin with evaluating the partial derivative of $C$ with respect to a single weight from
-the last layer $w = w_{i,j}^{(L)}$. By the chain rule,
+Let $w = w_{i,j}^{(l)}$ and $z = z^{(l)}$.
+By the chain rule,
 
 $$
 \begin{align*}
-    \frac{\partial C}{\partial w} = \sum_{m} \frac{\partial C}{\partial p_m}\frac{\partial p_m}{w}
-    = \sum_{m}\sum_{k} \frac{\partial C}{\partial p_m}\frac{\partial p_m}{\partial z_k}\frac{\partial z_k}{\partial w}.
+    \frac{\partial C}{\partial w} &= \sum_{k} \frac{\partial C}{\partial z_k}\frac{\partial z_k}{\partial w} \\
+    &= \sum_{k} \frac{\partial C}{\partial z_k} \delta_{i,k}a_j^{(l - 1)} \\
+    &= \frac{\partial C}{\partial z_i}a_j^{(l - 1)} \\
+    \frac{\partial C}{\partial W^{(l)}} &= \frac{\partial C}{\partial z} (a^{(l-1)})^T.
 \end{align*}
 $$
 
-We can evaluate each partial derivative factor separately:
+Similarly, we have
+
+$$
+\frac{\partial C}{\partial b^{(l)}} = \frac{\partial C}{\partial z}.
+$$
+
+Now we evaluate the gradient of the cost with respect to $z = z^{(L)}$.
+By the chain rule,
+
+$$
+\frac{\partial C}{\partial z_k} = \sum_{m} \frac{\partial C}{\partial p_m}\frac{\partial p_m}{\partial z_k}.
+$$
+
+We evaluate each factor separately:
 
 $$
 \begin{align*}
     \frac{\partial C}{\partial p_m} &= -\frac{\partial}{\partial p_m} \sum_{i} y_i\log(p_i) = -\frac{y_m}{p_m}, \\
     \frac{\partial p_m}{\partial z_k} &= \frac{\partial}{\partial z_k} \text{softmax}(z)_m = p_m(\delta_{m,k} - p_k), \\
-    \frac{\partial z_k}{\partial w} &= \frac{\partial}{\partial w} (W_k^{L}\cdot a^{(L - 1)} + b_k) = \delta_{i,k} a_j^{(L - 1)}.
 \end{align*}
 $$
 
@@ -146,46 +167,39 @@ Then, we get the following:
 
 $$
 \begin{align*}
-    \frac{\partial C}{\partial w} &= \sum_{m}\sum_{k} -\frac{y_m}{p_m}\cdot p_m(\delta_{m,k} - p_k)\cdot \delta_{i,k} a_j^{(L - 1)} \\
-    &= a_j^{(L - 1)}\sum_{m} y_{m}(p_i - \delta_{m,i}) \\
-    &= a_j^{(L - 1)}(p_i - y_i) \\
-    &= \left[(p - y)(a^{(L - 1)})^T\right]_{i,j} \\
-    \frac{\partial C}{\partial W^{(L)}} &= (p - y)(a^{(L - 1)})^T.
+    \frac{\partial C}{\partial z_k} &= \sum_{m} y_m(p_k - \delta_{m, k})
+    = p_k - y_k \\
+    \frac{\partial C}{\partial z} &= p - y.
 \end{align*}
 $$
 
-Similarly, we can discover
+For the remaining layers,
 
 $$
 \begin{align*}
-    \frac{\partial C}{\partial b^{(L)}} &= p - y \\
-    \frac{\partial C}{\partial a^{(L - 1)}} &= (W^{(L)})^T(p - y)
+    \frac{\partial C}{\partial z^{(l-1)}_k} &= \sum_{m} \frac{\partial C}{\partial z^{(l)}_m} \frac{\partial z^{(l)}_m}{\partial a^{(l-1)}_k} \frac{\partial a^{(l-1)}_k}{\partial z^{(l-1)}_k} \\
+    &= \sum_{m} \frac{\partial C}{\partial z^{(l)}_m}\cdot w^{(l)}_{m,k}\cdot h'(z^{(l-1)}_k) \\
+    &= \left(\frac{\partial C}{\partial z^{(l)}}\cdot W^{(l)}_{k}\right) h'(z^{(l-1)}_k) \\
+    \frac{\partial C}{\partial z^{(l-1)}} &= \left(W^{(l)} \frac{\partial C}{\partial z^{(l)}}\right)\odot h'(z^{(l-1)}).
 \end{align*}
 $$
 
-In the computational graph, we see for any given layer $l$, we can compute the derivative with respect to $w = w_{i,j}^{(l)}$ using the chain rule as follows:
+Thus, for a single training example $a^{(0)} = x$,
+the derivatives of the network parameters are
 
 $$
 \begin{align*}
-        \frac{\partial C}{\partial w} &= \sum_{m} \frac{\partial C}{\partial a_{m}^{(l)}}\cdot \frac{\partial a_{m}^{(l)}}{\partial z_{m}^{(l)}}\cdot \frac{\partial z_{m}^{(l)}}{\partial w} \\
-        &= \sum_{m} \frac{\partial C}{\partial a_{m}^{(l)}}\cdot h'(z_{m}^{(l)})\cdot \delta_{m,i}a_{j}^{(l)} \\
-        &= \frac{\partial C}{\partial a_{i}^{(l)}}\cdot h'(z_{i}^{(l)})\cdot a_{j}^{(l)} \\
-        &= \left[\left(\frac{\partial C}{\partial a^{(l)}}\odot h'(z^{(l)})\right) (a^{(l)})^T\right]_{i,j} \\
-        \frac{\partial C}{\partial W^{(l)}} &= \left(\frac{\partial C}{\partial a^{(l)}}\odot h'(z^{(l)})\right) (a^{(l)})^T.
+    \frac{\partial C}{\partial W^{(l)}} &= \frac{\partial C}{\partial z^{(l)}} (a^{(l-1)})^T &
+    \frac{\partial C}{\partial b^{(l)}} &= \frac{\partial C}{\partial z^{(l)}} \\
+    \frac{\partial C}{\partial z^{(l-1)}} &= \left(W^{(l)} \frac{\partial C}{\partial z^{(l)}}\right)\odot h'(z) &
+    \frac{\partial C}{\partial z^{(L)}} &= p - y.
 \end{align*}
 $$
 
-Similarly, we can find
-
-$$
-\begin{align*}
-    \frac{\partial C}{\partial b^{(l)}} &= \frac{\partial C}{\partial a^{(l)}}\odot h'(z^{(l)}) \\
-    \frac{\partial C}{\partial a^{(l - 1)}} &= \left(W^{(l)}\right)^T\left(\frac{\partial C}{\partial a^{(l)}}\odot h'(z^{(l)})\right).
-\end{align*}
-$$
+### Gradient with Several Training Examples
 
 Given a list of examples $X$, where each row $X_{i}$ is one example,
-the cost function becomes
+we average the cost across all our examples
 
 $$
 \begin{align*}
@@ -197,21 +211,27 @@ $$
 
 where $N$ is the number of rows in $X$.
 
-The derivatives we previously calculated then becomes
+The derivatives we previously calculated becomes
 
 $$
 \begin{align*}
-    \frac{\partial C}{\partial W^{(l)}} &= \left(\frac{\partial C}{\partial A^{(l)}}\odot h'(Z^{(l)})\right)^T A^{(l)} &
-    \frac{\partial C}{\partial b^{(l)}} &= \sum_{i} \left[\left(\frac{\partial C}{\partial A^{(l)}}\odot h'(Z^{(l)})\right)^{T}\right]_i \\
-    \frac{\partial C}{\partial A^{(l - 1)}} &= \left(\frac{\partial C}{\partial A^{(l)}}\odot h'(Z^{(l)})\right)W^{(l)} & \frac{\partial C}{\partial A^{(L)}} &= \frac{1}{N}(P - Y),
+    \frac{\partial C}{\partial W^{(l)}} &= \left(\frac{\partial C}{\partial Z^{(l)}}\right)^T A^{(l-1)} &
+    \frac{\partial C}{\partial b^{(l)}} &= \text{colsum}\left(\frac{\partial C}{\partial Z^{(l)}}\right) \\
+    \frac{\partial C}{\partial Z^{(l-1)}} &= \left(\frac{\partial C}{\partial Z^{(l)}}W^{(l)}\right)\odot h'(Z^{(l-1)}) &
+    \frac{\partial C}{\partial Z^{(L)}} &= \frac{1}{N}(P - Y),
 \end{align*}
 $$
 
 where the rows of $P$ and $Y$ are the probability distributions and one-hot encoded labels
 for the corresponding row in $X$.
 
-This efficient use of the chain rule to compute the gradient $\nabla_\theta C$
-layer by layer is called [*backpropagation*](https://en.wikipedia.org/wiki/Backpropagation).
+Finally, we can flatten all
+$\partial C/\partial W^{(l)}$ and $\partial C/\partial b^{(l)}$
+into a single vector $\nabla_\theta C$ to be used during gradient descent.
+This efficient application of the chain rule to
+compute the derivatives of the network parameters layer by layer
+from the end to the beginning is called
+[*backpropagation*](https://en.wikipedia.org/wiki/Backpropagation).
 
 ## Stochastic Gradient Descent
 
