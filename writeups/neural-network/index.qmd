@@ -216,7 +216,7 @@ The derivatives we previously calculated becomes
 $$
 \begin{align*}
     \frac{\partial C}{\partial W^{(l)}} &= \left(\frac{\partial C}{\partial Z^{(l)}}\right)^T A^{(l-1)} &
-    \frac{\partial C}{\partial b^{(l)}} &= \text{colsum}\left(\frac{\partial C}{\partial Z^{(l)}}\right) \\
+    \frac{\partial C}{\partial b^{(l)}} &= \sum_{i} \frac{\partial C}{\partial Z^{(l)}_i} \\
     \frac{\partial C}{\partial Z^{(l-1)}} &= \left(\frac{\partial C}{\partial Z^{(l)}}W^{(l)}\right)\odot h'(Z^{(l-1)}) &
     \frac{\partial C}{\partial Z^{(L)}} &= \frac{1}{N}(P - Y),
 \end{align*}
