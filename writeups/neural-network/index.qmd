@@ -15,7 +15,7 @@ We will be using the following conventions throughout:
 * $y$ is list of labels, where each $y_i$ is the corresponding label for the example $X_i$.
 * $\delta_{a, b} = 1$ if $a = b$ and $0$ otherwise.
 * For functions $f: \mathbb{R}^{m\times n}\to \mathbb{R}$,
-  we let $\left[\frac{\partial f}{\partial X}\right]_{i,j} = \frac{\partial f}{\partial x_{i,j}}$.
+  we define $\left[\frac{\partial f}{\partial X}\right]_{i,j} = \frac{\partial f}{\partial x_{i,j}}$.
 
 ## Defining the Prediction Model
 
@@ -173,7 +173,7 @@ $$
     \frac{\partial C}{\partial z^{(l-1)}_k} &= \sum_{m} \frac{\partial C}{\partial z^{(l)}_m} \frac{\partial z^{(l)}_m}{\partial a^{(l-1)}_k} \frac{\partial a^{(l-1)}_k}{\partial z^{(l-1)}_k} \\
     &= \sum_{m} \frac{\partial C}{\partial z^{(l)}_m}\cdot w^{(l)}_{m,k}\cdot h'(z^{(l-1)}_k) \\
     &= \left(\frac{\partial C}{\partial z^{(l)}}\cdot W^{(l)}_{k}\right) h'(z^{(l-1)}_k) \\
-    \frac{\partial C}{\partial z^{(l-1)}} &= \left(W^{(l)} \frac{\partial C}{\partial z^{(l)}}\right)\odot h'(z^{(l-1)}).
+    \frac{\partial C}{\partial z^{(l-1)}} &= \left((W^{(l)})^T \frac{\partial C}{\partial z^{(l)}}\right)\odot h'(z^{(l-1)}).
 \end{align*}
 $$
 
@@ -184,7 +184,7 @@ $$
 \begin{align*}
     \frac{\partial C}{\partial W^{(l)}} &= \frac{\partial C}{\partial z^{(l)}} (a^{(l-1)})^T &
     \frac{\partial C}{\partial b^{(l)}} &= \frac{\partial C}{\partial z^{(l)}} \\
-    \frac{\partial C}{\partial z^{(l-1)}} &= \left(W^{(l)} \frac{\partial C}{\partial z^{(l)}}\right)\odot h'(z) &
+    \frac{\partial C}{\partial z^{(l-1)}} &= \left((W^{(l)})^T \frac{\partial C}{\partial z^{(l)}}\right)\odot h'(z) &
     \frac{\partial C}{\partial z^{(L)}} &= p - y.
 \end{align*}
 $$
