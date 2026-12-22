@@ -11,9 +11,11 @@ The full implementation, along with the training code and a demo for drawing you
 
 We will be using the following conventions throughout:
 
-* $X$ is the feature matrix, where each row $X_i$ is one example of a hand-drawn digit.
-* $y$ is a vector labels, such that $y_i$ is the target label for example $X_i$.
+* $X$ is the feature matrix, where each row $X_i$ is an example of a hand-drawn digit.
+* $y$ is list of labels, where each $y_i$ is the corresponding label for the example $X_i$.
 * $\delta_{a, b} = 1$ if $a = b$ and $0$ otherwise.
+* For functions $f: \mathbb{R}^{m\times n}\to \mathbb{R}$,
+  we let $\left[\frac{\partial f}{\partial X}\right]_{i,j} = \frac{\partial f}{\partial x_{i,j}}$.
 
 ## Defining the Prediction Model
 
@@ -117,15 +119,6 @@ Given one training example $x$,
 the computational graph for our network is the following:
 
 ![](mlp_graph.svg){fig-alt="Computational graph of the MLP, from the weights and inputs through each layer to the cost C"}
-
-We define the following:
-
-$$
-\begin{align*}
-    \left[\frac{\partial C}{\partial W^{(l)}}\right]_{i,j} &= \frac{\partial C}{\partial w_{i,j}^{(l)}} &
-    \left[\frac{\partial C}{\partial b}\right]_i = \frac{\partial C}{\partial b_i}.
-\end{align*}
-$$
 
 In each layer $l$, we need to evaluate $\displaystyle \frac{\partial C}{\partial W^{(l)}}$ and
 $\displaystyle \frac{\partial C}{\partial b^{(l)}}$ to use them for gradient descent.
